@@ -38,7 +38,7 @@ const PricingPage: React.FC = () => {
     },
     {
       name: "Boosted",
-      title: "Fee With Ads",
+      title: "Free With Ads",
       description: "Out of credits? Watch ads & unlock credits",
       features: [
         { text: "Watch video ad & unlock 1 credit", included: true },

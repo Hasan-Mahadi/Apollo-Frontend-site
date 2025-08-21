@@ -79,7 +79,7 @@ const DashboardPAckageandPricing = () => {
                 Boosted
               </div>
               <h2 className="text-3xl font-bold mb-2 bg-gradient-to-r from-[#3AADB2] via-[#178C91] to-[#0D777C] bg-clip-text text-transparent">
-                Fee With Ads
+                Free With Ads
               </h2>
               <p className="text-white text-sm">
                 Out of credits? Watch ads & unlock credits
