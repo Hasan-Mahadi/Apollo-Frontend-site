@@ -61,12 +61,46 @@
   }
 }
 
+@keyframes expandDown {
+  from {
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    max-height: 1000px;
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes collapseUp {
+  from {
+    max-height: 1000px;
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
 .animate-slideDown {
   animation: slideDown 0.3s ease-out forwards;
 }
 
 .animate-slideUp {
   animation: slideUp 0.3s ease-out forwards;
+}
+
+.animate-expandDown {
+  animation: expandDown 0.5s ease-out forwards;
+}
+
+.animate-collapseUp {
+  animation: collapseUp 0.5s ease-out forwards;
 }
 
 /* Custom scrollbar styles */

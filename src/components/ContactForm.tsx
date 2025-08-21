@@ -97,7 +97,7 @@ const ContactForm: React.FC = () => {
   };
 
   return (
-    <div className=" bg-gray-50 py-14 px-4 sm:px-6 lg:px-8">
+    <div id="contact" className=" bg-gray-50 py-14 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         {/* Header Section */}
         <div className="text-center mb-12">

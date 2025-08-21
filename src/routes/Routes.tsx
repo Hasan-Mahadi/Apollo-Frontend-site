@@ -16,6 +16,9 @@ import Register from "../pages/Register";
 
 import PremiumCheckout from "../pages/DashboardPages/PremiumCheckout";
 import Profile from "../pages/DashboardPages/Profile";
+import ContactForm from "../components/ContactForm";
+import HowItWorks from "../components/Home-page/HowItWorks";
+import SocialPostsMarquee from "../components/Home-page/PostCard";
 
 const routes = createBrowserRouter([
   {
@@ -39,6 +42,18 @@ const routes = createBrowserRouter([
     element: <Register onClose={function (): void {
       throw new Error("Function not implemented.");
     }} />
+  },
+  {
+    path: '/about',
+    element: <HowItWorks />
+  },
+  {
+    path: '/feed',
+    element: <SocialPostsMarquee />
+  },
+  {
+    path: '/contact',
+    element: <ContactForm />
   },
 
   {
