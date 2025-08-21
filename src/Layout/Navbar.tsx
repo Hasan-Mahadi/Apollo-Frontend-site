@@ -32,8 +32,14 @@ const Navbar: React.FC = () => {
   };
 
   // Handle nav item click
-  const handleNavClick = (section: NavigationSection, event: React.MouseEvent) => {
+  const handleNavClick = (section: NavigationSection | undefined, event: React.MouseEvent) => {
     event.preventDefault();
+
+    // If no section provided (e.g. regular link like "Home"), just close menu and do nothing else.
+    if (!section) {
+      setIsMenuOpen(false);
+      return;
+    }
     
     if (activeSection === section) {
       // If clicking the same section, close it
