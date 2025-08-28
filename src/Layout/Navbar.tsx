@@ -55,7 +55,7 @@ const Navbar: React.FC = () => {
 
   return (
     <>
-      <nav className="bg-white pt-2 shadow-sm">
+      <nav className="fixed w-full mx-auto z-50 bg-white pt-2 shadow-sm">
         <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
