@@ -9,14 +9,27 @@ import SiPTLandingPage from "../components/SiPTLandingPage"
 const Home = () => {
   return (
     <div>
-     <Banner />
-     <SocialPostsMarquee/>
-     <HowItWorks/>
-     <SiPTLandingPage/>
-     <PricingPage/>
-     <Page/>
-     <ContactForm/>
-      
+     <section id="home">
+       <Banner />
+     </section>
+     <section id="feed">
+       <SocialPostsMarquee/>
+     </section>
+     <section id="examples">
+       <HowItWorks/>
+     </section>
+     <section id="about">
+       <SiPTLandingPage/>
+     </section>
+     <section id="pricing">
+       <PricingPage/>
+     </section>
+     <section id="faq">
+       <Page/>
+     </section>
+     <section id="contact">
+       <ContactForm/>
+     </section>
     </div>
   )
 }

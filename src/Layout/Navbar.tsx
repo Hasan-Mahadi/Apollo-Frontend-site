@@ -1,64 +1,46 @@
-
-
-
 import React, { useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import Login from "../pages/Login";
 import logo from '../assets/logo.svg';
 import Register from "../pages/Register";
-import { useNavigation } from "../hooks/useNavigation";
-import type { NavigationSection } from "../contexts/NavigationContext";
-
 
 // Navbar Component
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showModal, setShowModal] = useState<"login" | "register" | null>(null);
   const location = useLocation();
-  const { activeSection, setActiveSection, setIsExpanded } = useNavigation();
 
   const navItems = [
-    { name: "Home", href: "/" },
-    { name: "Feed", href: "/", section: "feed" as NavigationSection }, //<SocialPostsMarquee/>
-    { name: "Examples", href: "/", section: "examples" as NavigationSection }, //<HowItWorks/>
-    { name: "About", href: "/", section: "about" as NavigationSection }, //<SiPTLandingPage/>
-    { name: "Contact", href: "/", section: "contact" as NavigationSection }, //<ContactForm/>
-    { name: "Pricing", href: "/", section: "pricing" as NavigationSection }, //<PricingPage/>
+    { name: "Home", href: "#home" },
+    { name: "Feed", href: "#feed" },
+    { name: "Examples", href: "#examples" },
+    { name: "About", href: "#about" },
+    { name: "Contact", href: "#contact" },
+    { name: "Pricing", href: "#pricing" },
   ];
 
-  // Function to check if a nav item is active
-  const isActive = (path: string) => {
-    return location.pathname === path;
-  };
-
-  // Handle nav item click
-  const handleNavClick = (section: NavigationSection | undefined, event: React.MouseEvent) => {
+  // Handle nav item click with smooth scroll
+  const handleNavClick = (href: string, event: React.MouseEvent) => {
     event.preventDefault();
 
-    // If no section provided (e.g. regular link like "Home"), just close menu and do nothing else.
-    if (!section) {
-      setIsMenuOpen(false);
+    // If we're not on the home page, navigate there first
+    if (location.pathname !== "/") {
+      window.location.href = "/" + href;
       return;
     }
-    
-    if (activeSection === section) {
-      // If clicking the same section, close it
-      setActiveSection(null);
-      setIsExpanded(false);
-    } else {
-      // Open the new section
-      setActiveSection(section);
-      setIsExpanded(true);
-      
-      // Scroll to the expanded content area after a brief delay
-      setTimeout(() => {
-        const element = document.getElementById('nav-content-area');
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 100);
+
+    // Extract the section ID from href
+    const sectionId = href.replace("#", "");
+
+    // Scroll to the section
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
     }
-    
+
     setIsMenuOpen(false);
   };
 
@@ -80,13 +62,13 @@ const Navbar: React.FC = () => {
             <div className="flex items-center">
               <div className="flex-shrink-0">
                 <div className="flex items-center space-x-2">
-                  <NavLink to="/">
+                  <a href="/">
                     <img
                       className="h-10 sm:12 md:h-12 lg:h-14"
                       src={logo}
                       alt=""
                     />
-                  </NavLink>
+                  </a>
                 </div>
               </div>
             </div>
@@ -97,21 +79,10 @@ const Navbar: React.FC = () => {
                 {navItems.map((item) => (
                   <button
                     key={item.name}
-                    onClick={(e) => handleNavClick(item.section, e)}
-                    className={`px-3 py-2 text-sm font-medium transition-all duration-200 flex items-center space-x-1 ${
-                      activeSection === item.section
-                        ? "text-teal-600 font-semibold bg-teal-50 rounded-lg"
-                        : "text-gray-700 hover:text-teal-600 hover:bg-gray-50 rounded-lg"
-                    }`}
+                    onClick={(e) => handleNavClick(item.href, e)}
+                    className="px-3 py-2 text-sm font-medium transition-colors duration-200 text-gray-700 hover:text-teal-600"
                   >
-                    <span>{item.name}</span>
-                    {activeSection === item.section && (
-                      <svg className="w-3 h-3 ml-1 transition-transform duration-200" 
-                           fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
-                              d="M19 9l-7 7-7-7" />
-                      </svg>
-                    )}
+                    {item.name}
                   </button>
                 ))}
               </div>
@@ -121,11 +92,7 @@ const Navbar: React.FC = () => {
             <div className="hidden md:flex items-center space-x-4">
               <button
                 onClick={() => openModal("login")}
-                className={`px-3 py-2 text-sm font-medium transition-colors duration-200 ${
-                  isActive("/auth/login")
-                    ? "text-teal-600 font-semibold"
-                    : "text-gray-700 hover:text-teal-600"
-                }`}
+                className="px-3 py-2 text-sm font-medium transition-colors duration-200 text-gray-700 hover:text-teal-600"
               >
                 Login
               </button>
@@ -181,31 +148,16 @@ const Navbar: React.FC = () => {
               {navItems.map((item) => (
                 <button
                   key={item.name}
-                  onClick={(e) => handleNavClick(item.section, e)}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-base font-medium transition-all duration-200 ${
-                    activeSection === item.section
-                      ? "text-teal-600 font-semibold bg-teal-50 rounded-lg"
-                      : "text-gray-700 hover:text-teal-600 hover:bg-gray-50 rounded-lg"
-                  }`}
+                  onClick={(e) => handleNavClick(item.href, e)}
+                  className="w-full text-left px-3 py-2 text-base font-medium transition-colors duration-200 text-gray-700 hover:text-teal-600"
                 >
-                  <span>{item.name}</span>
-                  {activeSection === item.section && (
-                    <svg className="w-4 h-4 transition-transform duration-200" 
-                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
-                            d="M19 9l-7 7-7-7" />
-                    </svg>
-                  )}
+                  {item.name}
                 </button>
               ))}
               <div className="border-t pt-4 mt-4">
                 <button
                   onClick={() => openModal("login")}
-                  className={`block px-3 py-2 text-base font-medium transition-colors duration-200 ${
-                    isActive("/auth/login")
-                      ? "text-teal-600 font-semibold"
-                      : "text-gray-700 hover:text-teal-600"
-                  }`}
+                  className="block px-3 py-2 text-base font-medium transition-colors duration-200 text-gray-700 hover:text-teal-600"
                 >
                   Login
                 </button>
