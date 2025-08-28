@@ -6,7 +6,9 @@ const MainLayout = () => {
   return (
     <div className="min-h-screen">
       <Navbar/>
-      <Outlet/>
+      <div className="pt-15 md:pt-10 ">
+        <Outlet/>
+      </div>
       <Footer/>
     </div>
   )
