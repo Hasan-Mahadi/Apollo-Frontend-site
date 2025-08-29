@@ -1,14 +1,10 @@
-
-
-
 import React, { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import Login from "../pages/Login";
-import logo from '../assets/logo.svg';
+import logo from "../assets/logo.svg";
 import Register from "../pages/Register";
 import { useNavigation } from "../hooks/useNavigation";
 import type { NavigationSection } from "../contexts/NavigationContext";
-
 
 // Navbar Component
 const Navbar: React.FC = () => {
@@ -32,7 +28,10 @@ const Navbar: React.FC = () => {
   };
 
   // Handle nav item click
-  const handleNavClick = (section: NavigationSection | undefined, event: React.MouseEvent) => {
+  const handleNavClick = (
+    section: NavigationSection | undefined,
+    event: React.MouseEvent
+  ) => {
     event.preventDefault();
 
     // If no section provided (e.g. regular link like "Home"), just close menu and do nothing else.
@@ -40,7 +39,7 @@ const Navbar: React.FC = () => {
       setIsMenuOpen(false);
       return;
     }
-    
+
     if (activeSection === section) {
       // If clicking the same section, close it
       setActiveSection(null);
@@ -49,16 +48,16 @@ const Navbar: React.FC = () => {
       // Open the new section
       setActiveSection(section);
       setIsExpanded(true);
-      
+
       // Scroll to the expanded content area after a brief delay
       setTimeout(() => {
-        const element = document.getElementById('nav-content-area');
+        const element = document.getElementById("nav-content-area");
         if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          element.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }, 100);
     }
-    
+
     setIsMenuOpen(false);
   };
 
@@ -106,10 +105,18 @@ const Navbar: React.FC = () => {
                   >
                     <span>{item.name}</span>
                     {activeSection === item.section && (
-                      <svg className="w-3 h-3 ml-1 transition-transform duration-200" 
-                           fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
-                              d="M19 9l-7 7-7-7" />
+                      <svg
+                        className="w-3 h-3 ml-1 transition-transform duration-200"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19 9l-7 7-7-7"
+                        />
                       </svg>
                     )}
                   </button>
@@ -190,10 +197,18 @@ const Navbar: React.FC = () => {
                 >
                   <span>{item.name}</span>
                   {activeSection === item.section && (
-                    <svg className="w-4 h-4 transition-transform duration-200" 
-                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
-                            d="M19 9l-7 7-7-7" />
+                    <svg
+                      className="w-4 h-4 transition-transform duration-200"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M19 9l-7 7-7-7"
+                      />
                     </svg>
                   )}
                 </button>

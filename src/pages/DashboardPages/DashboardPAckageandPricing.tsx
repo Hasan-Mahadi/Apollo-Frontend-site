@@ -2,7 +2,11 @@ import { HiBadgeCheck } from "react-icons/hi";
 import { BiBadgeCheck } from "react-icons/bi";
 import { useNavigate } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
+import { useGetAllSubscribtionQuery } from "../../store/api/subscription/subscriptionApi";
 const DashboardPAckageandPricing = () => {
+  const { data } = useGetAllSubscribtionQuery(null);
+  const subscription = data?.data;
+  console.log({ subscription });
   const navigate = useNavigate();
   return (
     <div className=" text-white">

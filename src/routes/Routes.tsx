@@ -13,12 +13,13 @@ import DashboardSupportCenter from "../pages/DashboardPages/DashboardSupportCent
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 
-
 import PremiumCheckout from "../pages/DashboardPages/PremiumCheckout";
 import Profile from "../pages/DashboardPages/Profile";
 import ContactForm from "../components/ContactForm";
 import HowItWorks from "../components/Home-page/HowItWorks";
 import SocialPostsMarquee from "../components/Home-page/PostCard";
+import ForgetPasswordPage from "../pages/DashboardPages/ForgetPassword";
+import ResetPasswordPage from "../pages/DashboardPages/ResetPassword";
 
 const routes = createBrowserRouter([
   {
@@ -32,28 +33,46 @@ const routes = createBrowserRouter([
     ],
   },
   {
-    path: '/auth/login',
-    element: <Login onClose={function (): void {
-      throw new Error("Function not implemented.");
-    }} />,
+    path: "/auth/login",
+    element: (
+      <Login
+        onClose={function (): void {
+          throw new Error("Function not implemented.");
+        }}
+      />
+    ),
   },
   {
-    path: '/auth/register',
-    element: <Register onClose={function (): void {
-      throw new Error("Function not implemented.");
-    }} />
+    path: "/auth/register",
+    element: (
+      <Register
+        onClose={function (): void {
+          throw new Error("Function not implemented.");
+        }}
+      />
+    ),
+  },
+
+  {
+    path: "/forget-password",
+    element: <ForgetPasswordPage />,
   },
   {
-    path: '/about',
-    element: <HowItWorks />
+    path: "/reset-password",
+    element: <ResetPasswordPage />,
+  },
+
+  {
+    path: "/about",
+    element: <HowItWorks />,
   },
   {
-    path: '/feed',
-    element: <SocialPostsMarquee />
+    path: "/feed",
+    element: <SocialPostsMarquee />,
   },
   {
-    path: '/contact',
-    element: <ContactForm />
+    path: "/contact",
+    element: <ContactForm />,
   },
 
   {
