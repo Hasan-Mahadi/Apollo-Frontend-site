@@ -46,6 +46,7 @@ const Navbar: React.FC = () => {
 
   const openModal = (type: "login" | "register") => {
     setShowModal(type);
+    console.log(type);
     setIsMenuOpen(false);
   };
 
