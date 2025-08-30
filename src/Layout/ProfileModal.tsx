@@ -55,7 +55,7 @@ const ProfileModal = () => {
                 ?.split(" ")
                 .filter(Boolean) // remove extra spaces
                 .slice(0, 2) // take max 2 words
-                .map((word, i) => word[0]?.toUpperCase())
+                .map((word) => word[0]?.toUpperCase())
                 .join("")}
             </div>
           )}

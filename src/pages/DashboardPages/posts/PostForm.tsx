@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { set, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { FaWandMagicSparkles } from "react-icons/fa6";
 import { Camera } from "lucide-react";
 import { useCreatePostMutation } from "../../../store/api/post/postApi";

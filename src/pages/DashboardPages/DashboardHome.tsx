@@ -1,4 +1,4 @@
-import { Copy, Plus, Paperclip, ImageIcon } from "lucide-react";
+import { Copy, Plus } from "lucide-react";
 import { FaWandMagicSparkles } from "react-icons/fa6";
 import { BsArrowRepeat } from "react-icons/bs";
 import { FiSend } from "react-icons/fi";
