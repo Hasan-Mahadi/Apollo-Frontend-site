@@ -1,8 +1,11 @@
 import React, { useState } from "react";
 import { useLocation } from "react-router-dom";
 import Login from "../pages/Login";
-import logo from '../assets/logo.svg';
+import logo from "../assets/logo.svg";
 import Register from "../pages/Register";
+
+import { useNavigation } from "../hooks/useNavigation";
+import type { NavigationSection } from "../contexts/NavigationContext";
 
 // Navbar Component
 const Navbar: React.FC = () => {
@@ -19,7 +22,16 @@ const Navbar: React.FC = () => {
     { name: "Pricing", href: "#pricing" },
   ];
 
-  // Handle nav item click with smooth scroll
+
+  const isActive = (path: string) => {
+    return location.pathname === path;
+  };
+
+  const handleNavClick = (
+    section: NavigationSection | undefined,
+    event: React.MouseEvent
+  ) => {
+
   const handleNavClick = (href: string, event: React.MouseEvent) => {
     event.preventDefault();
 
@@ -28,6 +40,24 @@ const Navbar: React.FC = () => {
       window.location.href = "/" + href;
       return;
     }
+
+
+    if (activeSection === section) {
+      // If clicking the same section, close it
+      setActiveSection(null);
+      setIsExpanded(false);
+    } else {
+      // Open the new section
+      setActiveSection(section);
+      setIsExpanded(true);
+
+      // Scroll to the expanded content area after a brief delay
+      setTimeout(() => {
+        const element = document.getElementById("nav-content-area");
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 100);
 
     // Extract the section ID from href
     const sectionId = href.replace("#", "");
@@ -39,6 +69,7 @@ const Navbar: React.FC = () => {
         behavior: 'smooth',
         block: 'start'
       });
+
     }
 
     setIsMenuOpen(false);
@@ -82,7 +113,24 @@ const Navbar: React.FC = () => {
                     onClick={(e) => handleNavClick(item.href, e)}
                     className="px-3 py-2 text-sm font-medium transition-colors duration-200 text-gray-700 hover:text-teal-600"
                   >
+                    <span>{item.name}</span>
+                    {activeSection === item.section && (
+                      <svg
+                        className="w-3 h-3 ml-1 transition-transform duration-200"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19 9l-7 7-7-7"
+                        />
+                      </svg>
+                    )}
                     {item.name}
+
                   </button>
                 ))}
               </div>
@@ -151,6 +199,23 @@ const Navbar: React.FC = () => {
                   onClick={(e) => handleNavClick(item.href, e)}
                   className="w-full text-left px-3 py-2 text-base font-medium transition-colors duration-200 text-gray-700 hover:text-teal-600"
                 >
+                  <span>{item.name}</span>
+                  {activeSection === item.section && (
+                    <svg
+                      className="w-4 h-4 transition-transform duration-200"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  )}
+
                   {item.name}
                 </button>
               ))}

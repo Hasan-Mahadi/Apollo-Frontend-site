@@ -1,14 +1,21 @@
-import { useState } from "react";
-import { Camera } from "lucide-react";
+// import { useState } from "react";
+// import { Camera } from "lucide-react";
 import userImg from "../../assets/profile.png";
-import feedImg from "../../assets/feeduser.png";
-import officeImg from "../../assets/office.jpg";
+// import feedImg from "../../assets/feeduser.png";
+// import officeImg from "../../assets/office.jpg";
 
 import { FaArrowLeft } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
-import { FaWandMagicSparkles } from "react-icons/fa6";
+
 import ProfileCard from "../../components/dashboard-components/ProfileCard";
 import FeedPost from "../../components/dashboard-components/FeedPost";
+import { useGetAllPostQuery } from "../../store/api/post/postApi";
+import PostForm from "./posts/PostForm";
+import type { IPost } from "../../types/post.type";
+import { useAppSelector } from "../../hooks/useRedux";
+import { selectUser } from "../../store/Slices/AuthSlice/authSlice";
+import { useGetProfileQuery } from "../../store/api/user/userApi";
+import { LoaderCircle } from "lucide-react";
 
 // Type definitions
 export interface Author {
@@ -45,97 +52,14 @@ export interface FeedPostProps {
 }
 
 const DashboardCommunity = () => {
-  const [postText, setPostText] = useState("");
-  const [commentText, setCommentText] = useState("");
-  const navigate = useNavigate();
+  const { data, isLoading } = useGetAllPostQuery(null);
 
-  // Dynamic feed data
-  const feedPosts: Post[] = [
-    {
-      id: 1,
-      author: {
-        name: "Dianne Russell",
-        avatar: feedImg,
-        timeAgo: "1.5h ago",
-      },
-      content: {
-        text: "We're proud to announce that our product is now live! 🎉",
-        description:
-          "It's been an exciting journey, and we couldn't have done it without the support of our amazing team and early testers. Your feedback means the world—feel free to explore and let us know your thoughts.",
-        hashtags: ["#ProductLaunch", "#TechUpdate", "#Teamwork"],
-        image: officeImg,
-        imageAlt: "Team collaboration",
-      },
-      engagement: {
-        likes: 50,
-        comments: 210,
-        shares: 15,
-      },
-    },
-    {
-      id: 2,
-      author: {
-        name: "Cody Fisher",
-        avatar: userImg,
-        timeAgo: "3h ago",
-      },
-      content: {
-        text: "Just finished an amazing brainstorming session! 💡",
-        description:
-          "Our team came up with some incredible ideas for the next quarter. Innovation happens when great minds come together. Excited to see these concepts come to life!",
-        hashtags: ["#Innovation", "#Teamwork", "#Ideas"],
-        image: officeImg,
-        imageAlt: "Brainstorming session",
-      },
-      engagement: {
-        likes: 87,
-        comments: 156,
-        shares: 23,
-      },
-    },
-    {
-      id: 3,
-      author: {
-        name: "Sarah Wilson",
-        avatar: feedImg,
-        timeAgo: "5h ago",
-      },
-      content: {
-        text: "Another successful client meeting in the books! 📈",
-        description:
-          "Today's presentation went exceptionally well. The client loved our new approach and we're moving forward with the project. These moments remind me why I love what I do.",
-        hashtags: ["#Success", "#ClientWork", "#Growth"],
-        image: officeImg,
-        imageAlt: "Client meeting success",
-      },
-      engagement: {
-        likes: 124,
-        comments: 89,
-        shares: 31,
-      },
-    },
-    {
-      id: 4,
-      author: {
-        name: "Alex Morgan",
-        avatar: userImg,
-        timeAgo: "8h ago",
-      },
-      content: {
-        text: "Learning never stops in this industry! 📚",
-        description:
-          "Just completed an advanced course on AI and machine learning. The future is incredibly exciting, and I can't wait to apply these new skills to our upcoming projects.",
-        hashtags: ["#Learning", "#AI", "#SkillDevelopment"],
-        image: officeImg,
-        imageAlt: "Learning and development",
-      },
-      engagement: {
-        likes: 203,
-        comments: 67,
-        shares: 45,
-      },
-    },
-  ];
+  const posts = data?.data;
+
+  const userData = useAppSelector(selectUser);
+  const { data: user } = useGetProfileQuery({ userId: userData?.userId });
+
+  const navigate = useNavigate();
 
   return (
     <div className="text-white min-h-screen ">
@@ -160,60 +84,30 @@ const DashboardCommunity = () => {
                 />
                 <div className="flex flex-col sm:flex-row sm:items-center">
                   <span className="font-semibold text-sm sm:text-base">
-                    Cody Fisher
+                    {userData?.fullName}
                   </span>
                   <span className="text-teal-400 text-xs sm:text-sm sm:ml-2">
-                    ( 3 credits remain )
+                    ( {user?.data?.creditLimit} credits remain )
                   </span>
                 </div>
               </div>
+              <PostForm />
 
-              {/* Post Creation */}
-              <div className="bg-[#232323] rounded-2xl p-3 sm:p-4">
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-                  <input
-                    type="text"
-                    value={postText}
-                    onChange={(e) => setPostText(e.target.value)}
-                    placeholder="What is in your mind today?"
-                    className="flex-1 text-white placeholder-[#A4A4A4] p-3 rounded-xl resize-none border-none outline-none text-sm sm:text-base bg-transparent"
-                  />
-                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-                    <button className="cursor-pointer flex items-center justify-center gap-2 bg-[#323232] hover:bg-gray-600 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg transition-colors text-sm sm:text-base">
-                      <span className="hidden sm:inline">Ask SiPT</span>
-                      <span className="sm:hidden">SiPT</span>
-                      <FaWandMagicSparkles className="w-4 h-4 text-teal-400" />
-                    </button>
-                    <button className="cursor-pointer bg-gradient-to-r from-[#3AADB2] to-[#0D777C] hover:bg-teal-600 px-4 sm:px-6 py-2.5 sm:py-2 rounded-lg font-medium transition-colors text-sm sm:text-base">
-                      Post
-                    </button>
-                  </div>
+              {isLoading ? (
+                <div className="flex justify-center items-center h-[calc(100vh-400px)]">
+                  <LoaderCircle className="h-12 w-12 animate-spin text-teal-500" />
+                  {/* <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-teal-400"></div> */}
                 </div>
-              </div>
-              <div className="flex items-center justify-between">
-                <button className="flex items-center cursor-pointer gap-2 bg-[#323232] p-3 rounded-2xl text-gray-400 hover:text-teal-400 transition-colors text-sm sm:text-base">
-                  <span>Add Photos</span>
-                  <Camera className="w-4 h-4 sm:w-5 sm:h-5" />
-                </button>
-              </div>
-
-              {/* Posts */}
-              {feedPosts.map((post) => (
-                <FeedPost
-                  key={post.id}
-                  post={post}
-                  commentText={commentText}
-                  setCommentText={setCommentText}
-                />
-              ))}
+              ) : (
+                posts?.map((post: IPost) => (
+                  <FeedPost key={post.id} post={post} />
+                ))
+              )}
             </div>
           </div>
-
-          {/* Profile Sidebar - Hidden on small devices, visible only on XL and above */}
           <div className="hidden xl:block w-80 flex-shrink-0 z-10">
             <div className="sticky top-4 space-y-4 sm:space-y-6">
-              {/* Profile Card */}
-              <ProfileCard />
+              <ProfileCard user={user?.data} />
             </div>
           </div>
         </div>

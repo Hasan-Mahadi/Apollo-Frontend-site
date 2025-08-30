@@ -1,7 +1,8 @@
-
 import type React from "react";
-import getin from '../assets/getin.svg';
+import getin from "../assets/getin.svg";
 import { useState } from "react";
+import { useCreateContactMutation } from "../store/api/subscribe/sabscribeApi";
+import { toast } from "sonner";
 
 interface FormData {
   name: string;
@@ -18,6 +19,7 @@ interface FormErrors {
 }
 
 const ContactForm: React.FC = () => {
+  const [createContact] = useCreateContactMutation();
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
@@ -77,20 +79,23 @@ const ContactForm: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // Reset form on success
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        message: "",
-      });
-
-      alert("Message sent successfully!");
-    } catch (error) {
-      alert("Failed to send message. Please try again.");
+      const result = await createContact(formData).unwrap();
+      console.log({ result });
+      if (result?.success) {
+        toast.success(result?.message || "Form submitting successfully");
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          message: "",
+        });
+      }
+    } catch (error: any) {
+      toast.error(
+        error?.data?.message ||
+          error?.message ||
+          "Failed to send message. Please try again."
+      );
     } finally {
       setIsSubmitting(false);
     }

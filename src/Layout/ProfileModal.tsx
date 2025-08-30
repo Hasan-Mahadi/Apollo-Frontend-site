@@ -1,18 +1,18 @@
 import { useState, useRef, useEffect } from "react";
-import userImg from "../assets/profile.png";
+// import userImg from "../assets/profile.png";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { MdArrowForwardIos, MdLogout } from "react-icons/md";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../hooks/useRedux";
+import { logout, selectUser } from "../store/Slices/AuthSlice/authSlice";
 const ProfileModal = () => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  const user = {
-    name: "Cody Fisher",
-    plan: "Free",
-    img: userImg,
-  };
-
+  const user = useAppSelector(selectUser);
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  console.log(user);
   // Close dropdown if clicked outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -30,6 +30,12 @@ const ProfileModal = () => {
     };
   }, [open]);
 
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate("/");
+    setOpen(!open);
+  };
+
   return (
     <div className="fixed top-3 right-[5%] md:right-10  z-50" ref={ref}>
       <button
@@ -37,9 +43,27 @@ const ProfileModal = () => {
         onClick={() => setOpen((v) => !v)}
       >
         <div className="flex items-center">
-          <img className="w-7 h-7 rounded-full" src={user.img} alt="" />
-          <span className="ml-2">{user.name}</span>
-          <span className="ml-2 text-sm text-[#A4A4A4]">({user.plan})</span>
+          {user?.profilePhoto ? (
+            <img
+              className="w-8 h-8 rounded-full"
+              src={user.profilePhoto}
+              alt={user?.fullName}
+            />
+          ) : (
+            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-teal-300 to-teal-600 flex items-center justify-center text-white ">
+              {user?.fullName
+                ?.split(" ")
+                .filter(Boolean) // remove extra spaces
+                .slice(0, 2) // take max 2 words
+                .map((word, i) => word[0]?.toUpperCase())
+                .join("")}
+            </div>
+          )}
+
+          <span className="ml-2">{user?.fullName}</span>
+          <span className="ml-2 text-sm text-[#A4A4A4]">
+            ({user?.subscriptionName || "Free"})
+          </span>
           <span className="ml-2 text-lg text-[#A4A4A4]">
             {" "}
             {open ? <IoIosArrowUp /> : <IoIosArrowDown />}
@@ -55,7 +79,10 @@ const ProfileModal = () => {
           >
             <span>View Profile</span> <MdArrowForwardIos />
           </Link>
-          <button onClick={() => setOpen((v) => !v)} className=" w-full text-left px-4 py-2 text-white hover:bg-[#178C91] cursor-pointer rounded-b-lg transition-colors flex items-center gap-2">
+          <button
+            onClick={handleLogout}
+            className=" w-full text-left px-4 py-2 text-white hover:bg-[#178C91] cursor-pointer rounded-b-lg transition-colors flex items-center gap-2"
+          >
             <MdLogout /> <span>Logout</span>
           </button>
         </div>

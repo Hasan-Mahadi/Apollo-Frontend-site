@@ -33,6 +33,8 @@ const Signup = () => {
   const navigate = useNavigate();
 
   const onSubmit = (data: SignupFormInputs) => {
+    console.log({ data });
+
     const formData = new FormData();
     formData.append("name", data.name);
     formData.append("email", data.email);

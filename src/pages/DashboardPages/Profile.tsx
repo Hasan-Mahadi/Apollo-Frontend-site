@@ -11,9 +11,14 @@ import {
   FaTwitter,
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { useGetProfileQuery } from "../../store/api/user/userApi";
+import { formatDate } from "../../utils/formatDate";
 
 const Profile = () => {
   const navigate = useNavigate();
+  const { data } = useGetProfileQuery(null);
+  const user = data?.data;
+  console.log({ user });
   return (
     <div className="text-white min-h-screen px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
@@ -57,28 +62,32 @@ const Profile = () => {
                 <div className="text-center mb-1">
                   <div className="flex items-center justify-center gap-2">
                     <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-white">
-                      Cody Fisher
+                      {user?.user?.fullName}
                     </h2>
                     <Edit className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-gray-400 cursor-pointer hover:text-[#00C2C7]" />
                   </div>
                   <p className="text-gray-400 text-xs sm:text-sm lg:text-base">
-                    @codyfisher (Free)
+                    @{user?.user?.userName} ({user?.subscriptionName || "Free"})
                   </p>
                 </div>
 
                 {/* Credits section */}
                 <div className="text-center mb-4 sm:mb-6">
                   <p className="text-white text-xs sm:text-sm lg:text-base font-medium mb-2 sm:mb-3">
-                    You have daily 30 credits limit
+                    You have daily {user?.creditLimit} credits limit
                   </p>
                   <div className="flex justify-between text-xs sm:text-sm lg:text-base mb-3 sm:mb-4">
                     <span className="text-gray-400">
                       Credit used:{" "}
-                      <span className="text-white font-medium">1250</span>
+                      <span className="text-white font-medium">
+                        {user?.creditUsed}
+                      </span>
                     </span>
                     <span className="text-gray-400">
                       Credit Remain:{" "}
-                      <span className="text-white font-medium">245</span>
+                      <span className="text-white font-medium">
+                        {user?.creditLimit - user?.creditUsed}
+                      </span>
                     </span>
                   </div>
 
@@ -105,26 +114,30 @@ const Profile = () => {
                     <Edit className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-gray-400 cursor-pointer hover:text-[#00C2C7]" />
                   </div>
                   <p className="text-gray-300 text-xs sm:text-sm lg:text-base mb-3 sm:mb-4 leading-relaxed">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                    Nunc vulputate libero et velit interd
+                    {user?.bio ||
+                      `Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                    Nunc vulputate libero et velit interd`}
                   </p>
 
                   {/* Info items */}
                   <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm lg:text-base">
                     <div className="flex items-center gap-2 sm:gap-3">
                       <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-gray-400 flex-shrink-0" />
-                      <span className="text-gray-300">24 July, 2025</span>
+                      <span className="text-gray-300">
+                        {formatDate(user?.createdAt)}
+                      </span>
                     </div>
                     <div className="flex items-start gap-2 sm:gap-3">
                       <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-gray-400 flex-shrink-0 mt-0.5" />
                       <span className="text-gray-300 leading-relaxed">
-                        6391 Elgin St. Celina, Delaware 10299
+                        {user?.address || "Dhaka, Bangladesh"}
                       </span>
                     </div>
                     <div className="flex items-start gap-2 sm:gap-3">
                       <Briefcase className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-gray-400 flex-shrink-0 mt-0.5" />
                       <span className="text-gray-300 leading-relaxed">
-                        Social Media Manager at SiPT
+                        {user?.designation || "Developer"} at{" "}
+                        {user?.organization || "Apollos Digital"}
                       </span>
                     </div>
                   </div>
@@ -135,10 +148,43 @@ const Profile = () => {
                       Follow us:
                     </p>
                     <div className="flex gap-2 sm:gap-3">
-                      <FaFacebook className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white cursor-pointer hover:opacity-80 transition-opacity" />
+                      {/* <FaFacebook className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white cursor-pointer hover:opacity-80 transition-opacity" />
                       <FaInstagram className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white cursor-pointer hover:opacity-80 transition-opacity" />
                       <FaTwitter className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white cursor-pointer hover:opacity-80 transition-opacity" />
-                      <FaLinkedinIn className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white cursor-pointer hover:opacity-80 transition-opacity" />
+                      <FaLinkedinIn className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white cursor-pointer hover:opacity-80 transition-opacity" /> */}
+                      <a
+                        href={user?.facebook ?? "#"}
+                        target={user?.facebook ? "_blank" : undefined}
+                        rel={user?.facebook ? "noopener noreferrer" : undefined}
+                      >
+                        <FaFacebook className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white cursor-pointer hover:opacity-80 transition-opacity" />
+                      </a>
+
+                      <a
+                        href={user?.instagram ?? "#"}
+                        target={user?.instagram ? "_blank" : undefined}
+                        rel={
+                          user?.instagram ? "noopener noreferrer" : undefined
+                        }
+                      >
+                        <FaInstagram className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white cursor-pointer hover:opacity-80 transition-opacity" />
+                      </a>
+
+                      <a
+                        href={user?.twitter ?? "#"}
+                        target={user?.twitter ? "_blank" : undefined}
+                        rel={user?.twitter ? "noopener noreferrer" : undefined}
+                      >
+                        <FaTwitter className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white cursor-pointer hover:opacity-80 transition-opacity" />
+                      </a>
+
+                      <a
+                        href={user?.linkedin ?? "#"}
+                        target={user?.linkedin ? "_blank" : undefined}
+                        rel={user?.linkedin ? "noopener noreferrer" : undefined}
+                      >
+                        <FaLinkedinIn className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white cursor-pointer hover:opacity-80 transition-opacity" />
+                      </a>
                     </div>
                   </div>
                 </div>
