@@ -18,6 +18,7 @@ export default function ForgetPasswordPage() {
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<ForgetPasswordFormValues>({
     resolver: zodResolver(forgetPasswordSchema),
@@ -30,6 +31,7 @@ export default function ForgetPasswordPage() {
       console.log({ result });
       if (result?.success) {
         toast.success(result?.message || "Reset link sned to your email");
+        reset();
       } else {
         throw Error(result?.message || "Failed to Send Email");
       }
