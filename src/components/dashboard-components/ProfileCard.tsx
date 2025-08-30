@@ -9,16 +9,17 @@ import {
 import { Edit, Calendar, MapPin, Briefcase } from "lucide-react";
 import neuralImg from "../../assets/neural_human.png";
 import userImg from "../../assets/profile.png";
-import { useAppSelector } from "../../hooks/useRedux";
-import { selectUser } from "../../store/Slices/AuthSlice/authSlice";
-import { useGetProfileQuery } from "../../store/api/user/userApi";
+// import { useAppSelector } from "../../hooks/useRedux";
+// import { selectUser } from "../../store/Slices/AuthSlice/authSlice";
+// import { useGetProfileQuery } from "../../store/api/user/userApi";
 import { formatDate } from "../../utils/formatDate";
 
-const ProfileCard = () => {
-  const userData = useAppSelector(selectUser);
-  const { data } = useGetProfileQuery({ userId: userData?.userId });
-  console.log({ data });
-  const user = data?.data;
+const ProfileCard = ({ user }: { user: any }) => {
+  // const userData = useAppSelector(selectUser);
+  // const { data } = useGetProfileQuery({ userId: userData?.userId });
+  // console.log({ data });
+  // const user = data?.data;
+  console.log({ user });
   return (
     <div className="bg-[#2A2A2A] border border-[#414141] rounded-2xl relative mx-auto max-w-sm xl:max-w-none">
       {/* Futuristic wireframe background */}

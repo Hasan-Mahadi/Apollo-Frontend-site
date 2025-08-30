@@ -12,6 +12,10 @@ import FeedPost from "../../components/dashboard-components/FeedPost";
 import { useGetAllPostQuery } from "../../store/api/post/postApi";
 import PostForm from "./posts/PostForm";
 import type { IPost } from "../../types/post.type";
+import { useAppSelector } from "../../hooks/useRedux";
+import { selectUser } from "../../store/Slices/AuthSlice/authSlice";
+import { useGetProfileQuery } from "../../store/api/user/userApi";
+import { LoaderCircle } from "lucide-react";
 
 // Type definitions
 export interface Author {
@@ -48,10 +52,13 @@ export interface FeedPostProps {
 }
 
 const DashboardCommunity = () => {
-  const { data } = useGetAllPostQuery(null);
+  const { data, isLoading } = useGetAllPostQuery(null);
 
   const posts = data?.data;
-  console.log({ posts });
+
+  const userData = useAppSelector(selectUser);
+  const { data: user } = useGetProfileQuery({ userId: userData?.userId });
+
   const navigate = useNavigate();
 
   return (
@@ -77,28 +84,30 @@ const DashboardCommunity = () => {
                 />
                 <div className="flex flex-col sm:flex-row sm:items-center">
                   <span className="font-semibold text-sm sm:text-base">
-                    Cody Fisher
+                    {userData?.fullName}
                   </span>
                   <span className="text-teal-400 text-xs sm:text-sm sm:ml-2">
-                    ( 3 credits remain )
+                    ( {user?.data?.creditLimit} credits remain )
                   </span>
                 </div>
               </div>
-
-              {/* Post Creation */}
               <PostForm />
-              {/* Posts */}
-              {posts?.map((post: IPost) => (
-                <FeedPost key={post.id} post={post} />
-              ))}
+
+              {isLoading ? (
+                <div className="flex justify-center items-center h-[calc(100vh-400px)]">
+                  <LoaderCircle className="h-12 w-12 animate-spin text-teal-500" />
+                  {/* <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-teal-400"></div> */}
+                </div>
+              ) : (
+                posts?.map((post: IPost) => (
+                  <FeedPost key={post.id} post={post} />
+                ))
+              )}
             </div>
           </div>
-
-          {/* Profile Sidebar - Hidden on small devices, visible only on XL and above */}
           <div className="hidden xl:block w-80 flex-shrink-0 z-10">
             <div className="sticky top-4 space-y-4 sm:space-y-6">
-              {/* Profile Card */}
-              <ProfileCard />
+              <ProfileCard user={user?.data} />
             </div>
           </div>
         </div>

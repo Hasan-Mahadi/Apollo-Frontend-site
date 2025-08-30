@@ -104,15 +104,15 @@ const DashboardHome = () => {
                 className="w-full bg-transparent text-black placeholder-gray-400 resize-none border-none outline-none"
                 rows={2}
               />
-              <div className="flex items-end justify-between mt-3">
-                <div className="flex items-center space-x-2">
+              <div className="flex items-end justify-end mt-3">
+                {/* <div className="flex items-center space-x-2">
                   <button className="text-gray-400 cursor-pointer transition-colors">
                     <Paperclip className="w-5 h-5" />
                   </button>
                   <button className="text-gray-400 cursor-pointer transition-colors">
                     <ImageIcon className="w-5 h-5" />
                   </button>
-                </div>
+                </div> */}
                 <div className="flex flex-col justify-end items-end space-y-2">
                   <button className="bg-[#EFEFEF]  cursor-pointer border border-gray-600 text-gray-500 px-3 py-2 rounded-lg flex items-center transition-colors">
                     <Plus className="w-4 h-4 mr-1" />
