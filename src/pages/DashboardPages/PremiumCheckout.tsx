@@ -1,12 +1,26 @@
 import { useState } from "react";
-import { ChevronDown, CreditCard } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { FaArrowLeft } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { loadStripe } from "@stripe/stripe-js";
+import {
+  Elements,
+  useStripe,
+  useElements,
+  CardElement,
+} from "@stripe/react-stripe-js";
 
-export default function PremiumCheckout() {
+// Load Stripe outside component (best practice)
+const stripePromise = loadStripe("pk_live_51RtTHyJqkWSg0aUWXeaGayWVuHZ1xFDvu0bhAqCbOpuhY7mTbFDTdMSgzYf6MnLcAWgxnzkwSBFEqMX3vR0uXUp800dXxPBGoK");
+
+function CheckoutForm() {
   const [selectedPeriod, setSelectedPeriod] = useState("3 Months");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
+  const stripe = useStripe();
+  const elements = useElements();
 
   const periods = [
     { label: "1 Month", value: "1 Month", price: 15.0, total: 15.0 },
@@ -18,9 +32,49 @@ export default function PremiumCheckout() {
   const currentPeriod =
     periods.find((p) => p.value === selectedPeriod) || periods[1];
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!stripe || !elements) return;
+
+    setLoading(true);
+
+    try {
+      // 🔹 Call backend to create PaymentIntent
+      const res = await fetch("/api/create-payment-intent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: currentPeriod.total * 100 }),
+      });
+
+      const { clientSecret } = await res.json();
+
+      const result = await stripe.confirmCardPayment(clientSecret, {
+        payment_method: {
+          card: elements.getElement(CardElement)!,
+          billing_details: {
+            name: "Customer Name",
+            email: "customer@email.com",
+          },
+        },
+      });
+
+      if (result.error) {
+        alert(result.error.message);
+      } else if (result.paymentIntent.status === "succeeded") {
+        alert("Payment successful!");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Payment failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className=" text-white min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Back button */}
         <div
           className="flex items-center gap-2 mb-10 cursor-pointer "
           onClick={() => navigate(-1)}
@@ -28,9 +82,13 @@ export default function PremiumCheckout() {
           <FaArrowLeft />
           <p className="text-lg font-medium">Subscription Checkout</p>
         </div>
+
         <h1 className="text-4xl font-bold mb-8">Go With Premium</h1>
 
-        <div className="flex flex-col xl:flex-row justify-center items-start gap-8 w-full">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col xl:flex-row justify-center items-start gap-8 w-full"
+        >
           {/* Payment Form */}
           <div className="bg-[#232323] border border-teal-500 rounded-2xl p-6 w-full xl:w-2/3">
             <div className="flex items-center justify-between mb-6">
@@ -46,26 +104,9 @@ export default function PremiumCheckout() {
               <h3 className="text-lg font-medium mb-4">Card Information</h3>
 
               <div className="space-y-4">
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="---- ---- ---- ----"
-                    className="w-full bg-gray-200 text-gray-800 px-4 py-3 rounded-lg pr-12"
-                  />
-                  <CreditCard className="absolute right-3 top-1/2 transform -translate-y-1/2 w-6 h-6 text-gray-600" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <input
-                    type="text"
-                    placeholder="MM / YY"
-                    className="bg-gray-200 text-gray-800 px-4 py-3 rounded-lg"
-                  />
-                  <input
-                    type="text"
-                    placeholder="---"
-                    className="bg-gray-200 text-gray-800 px-4 py-3 rounded-lg"
-                  />
+                {/* 🔹 Stripe CardElement */}
+                <div className="bg-gray-200 text-gray-800 px-4 py-3 rounded-lg">
+                  <CardElement options={{ hidePostalCode: true }} />
                 </div>
 
                 <input
@@ -129,6 +170,7 @@ export default function PremiumCheckout() {
                 </label>
                 <div className="relative">
                   <button
+                    type="button"
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                     className="w-full bg-gray-700 text-white px-4 py-3 rounded-lg flex items-center justify-between"
                   >
@@ -145,6 +187,7 @@ export default function PremiumCheckout() {
                       {periods.map((period) => (
                         <button
                           key={period.value}
+                          type="button"
                           onClick={() => {
                             setSelectedPeriod(period.value);
                             setIsDropdownOpen(false);
@@ -178,13 +221,26 @@ export default function PremiumCheckout() {
                 </div>
               </div>
 
-              <button className="cursor-pointer w-full bg-gradient-to-r from-[#3AADB2] to-[#0D777C] hover:bg-teal-600 text-white py-4 rounded-xl font-medium text-lg transition-colors">
-                Make Payment
+              <button
+                type="submit"
+                disabled={!stripe || loading}
+                className="cursor-pointer w-full bg-gradient-to-r from-[#3AADB2] to-[#0D777C] hover:bg-teal-600 text-white py-4 rounded-xl font-medium text-lg transition-colors disabled:opacity-50"
+              >
+                {loading ? "Processing..." : "Make Payment"}
               </button>
             </div>
           </div>
-        </div>
+        </form>
       </div>
     </div>
+  );
+}
+
+// 🔹 Wrap only this component with Elements
+export default function PremiumCheckout() {
+  return (
+    <Elements stripe={stripePromise}>
+      <CheckoutForm />
+    </Elements>
   );
 }

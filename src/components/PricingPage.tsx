@@ -2,6 +2,7 @@ import type React from "react";
 
 import verify from '../assets/Verify.svg';
 import verify2 from '../assets/Verify2.svg';
+import { useState } from "react";
 
 interface Feature {
   text: string;
@@ -19,6 +20,7 @@ interface PricingTier {
   buttonStyle: "secondary" | "primary";
   popular?: boolean;
 }
+
 
 const PricingPage: React.FC = () => {
   const pricingTiers: PricingTier[] = [
@@ -68,7 +70,7 @@ const PricingPage: React.FC = () => {
       popular: true,
     },
   ];
-
+    const [plan,setPlan]=useState([0])
   const FeatureItem: React.FC<{ feature: Feature }> = ({ feature }) => (
     <div className="flex items-center gap-3 py-1">
       <div className="flex-shrink-0">
