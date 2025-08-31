@@ -102,7 +102,7 @@ const routes = createBrowserRouter([
         element: <DashboardPAckageandPricing />,
       },
       {
-        path: "/dashboard/package/premium-checkout",
+        path: "/dashboard/package/premium-checkout/:planId",
         element: <PremiumCheckout />,
       },
       {

@@ -1,5 +1,9 @@
 import React from "react";
 import profileImg from "../../assets/profile.png";
+import u1 from "../../assets/user2.avif";
+import u2 from "../../assets/user2.jpg";
+import u3 from "../../assets/user5.avif";
+
 import logo from "../../assets/logo.svg";
 interface Post {
   id: string;
@@ -9,6 +13,7 @@ interface Post {
   content: string;
   tag: string;
   tagColor: string;
+  profileImg: string;
 }
 
 const SocialPostsMarquee: React.FC = () => {
@@ -18,39 +23,45 @@ const SocialPostsMarquee: React.FC = () => {
       author: "Dianne Russell",
       avatar: "👩‍🦱",
       timeAgo: "3h ago",
-      content: '"Yo we got some sick offers bruh..."',
-      tag: "Professional",
-      tagColor: "bg-green-100 text-green-600",
+      content:
+        "Excited to announce that our team has launched a new product update!",
+      tag: "Announcement",
+      tagColor: "bg-blue-100 text-blue-600",
+      profileImg: profileImg,
     },
     {
       id: "2",
-      author: "Dianne Russell",
-      avatar: "👩‍🦱",
-      timeAgo: "3h ago",
-      content: '"Yo we got some sick offers bruh..."',
-      tag: "Professional",
+      author: "Jacob Thompson",
+      avatar: "👨‍💼",
+      timeAgo: "5h ago",
+      content:
+        "Grateful for the amazing collaboration with our partners this quarter.",
+      tag: "Collaboration",
       tagColor: "bg-green-100 text-green-600",
+      profileImg: u2,
     },
     {
       id: "3",
-      author: "Dianne Russell",
-      avatar: "👩‍🦱",
-      timeAgo: "3h ago",
-      content: '"Yo we got some sick offers bruh..."',
-      tag: "Professional",
+      author: "Sophia Martinez",
+      avatar: "👩‍💻",
+      timeAgo: "1d ago",
+      content: "Sharing key insights from our latest industry research.",
+      tag: "Insights",
       tagColor: "bg-green-100 text-green-600",
+      profileImg: u3,
     },
     {
       id: "4",
-      author: "Dianne Russell",
-      avatar: "👩‍🦱",
-      timeAgo: "3h ago",
-      content: '"Yo we got some sick offers bruh..."',
-      tag: "Professional",
-      tagColor: "bg-green-100 text-green-600",
+      author: "Michael Chen",
+      avatar: "👨‍🔬",
+      timeAgo: "2d ago",
+      content:
+        "Proud to celebrate the hard work and dedication of our amazing team.",
+      tag: "Team",
+      tagColor: "bg-orange-100 text-orange-600",
+      profileImg: u1,
     },
   ];
-
   const PostCard: React.FC<{ post: Post }> = ({ post }) => (
     <div className="flex-none  w-96 bg-gray-200 rounded-2xl p-5 mx-3 hover:shadow-md transition-shadow duration-200">
       {/* Header */}
@@ -58,7 +69,7 @@ const SocialPostsMarquee: React.FC = () => {
         <div className="flex items-center space-x-3">
           <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-300">
             <img
-              src={profileImg}
+              src={post.profileImg}
               alt={post.author}
               className="w-full h-full object-cover"
             />
@@ -69,7 +80,7 @@ const SocialPostsMarquee: React.FC = () => {
             </h3>
           </div>
         </div>
-        <span className="text-gray-500 text-sm">{post.timeAgo}</span>
+        {/* <span className="text-gray-500 text-sm">{post.timeAgo}</span> */}
       </div>
 
       {/* Content */}

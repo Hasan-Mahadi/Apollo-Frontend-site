@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+
 import { FaArrowLeft } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { loadStripe } from "@stripe/stripe-js";
 import {
   Elements,
@@ -9,63 +10,93 @@ import {
   useElements,
   CardElement,
 } from "@stripe/react-stripe-js";
+import { useGetAllSubscribtionQuery } from "../../store/api/subscription/subscriptionApi";
+import { useAppSelector } from "../../hooks/useRedux";
+import { selectUser } from "../../store/Slices/AuthSlice/authSlice";
+import { toast } from "sonner";
 
-// Load Stripe outside component (best practice)
-const stripePromise = loadStripe("pk_live_51RtTHyJqkWSg0aUWXeaGayWVuHZ1xFDvu0bhAqCbOpuhY7mTbFDTdMSgzYf6MnLcAWgxnzkwSBFEqMX3vR0uXUp800dXxPBGoK");
+const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_KEY);
+console.log("ami env ", import.meta.env.VITE_STRIPE_KEY);
 
 function CheckoutForm() {
-  const [selectedPeriod, setSelectedPeriod] = useState("3 Months");
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const { data } = useGetAllSubscribtionQuery(undefined);
+
+  const user = useAppSelector(selectUser);
+  console.log("ami user", user);
+  // transform API data into UI-friendly tiers
+  console.log("iam checkout page", data);
+
   const [loading, setLoading] = useState(false);
+  const { planId } = useParams<{ planId: string }>();
+  console.log("Selected plan ID:", planId);
+  const currentData = data?.data?.find((plan: any) => plan.id === planId);
+  console.log("Current plan data ha:", currentData);
 
   const navigate = useNavigate();
   const stripe = useStripe();
   const elements = useElements();
+  //  Add React state for form inputs
+  const [cardName, setCardName] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
 
-  const periods = [
-    { label: "1 Month", value: "1 Month", price: 15.0, total: 15.0 },
-    { label: "3 Months", value: "3 Months", price: 15.0, total: 45.0 },
-    { label: "6 Months", value: "6 Months", price: 15.0, total: 90.0 },
-    { label: "12 Months", value: "12 Months", price: 15.0, total: 180.0 },
-  ];
-
-  const currentPeriod =
-    periods.find((p) => p.value === selectedPeriod) || periods[1];
+  // this is the handel submit fun
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!stripe || !elements) return;
+    if (!stripe || !elements || !currentData) return;
 
     setLoading(true);
 
     try {
-      // 🔹 Call backend to create PaymentIntent
-      const res = await fetch("/api/create-payment-intent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: currentPeriod.total * 100 }),
+      const cardElement = elements.getElement(CardElement);
+      if (!cardElement) return;
+
+      // 🔹 Create Stripe payment method
+      const { paymentMethod, error } = await stripe.createPaymentMethod({
+        type: "card",
+        card: cardElement,
+        billing_details: { name: cardName || name, email },
       });
 
-      const { clientSecret } = await res.json();
+      if (error) {
+        alert(error.message);
+        setLoading(false);
+        return;
+      }
 
-      const result = await stripe.confirmCardPayment(clientSecret, {
-        payment_method: {
-          card: elements.getElement(CardElement)!,
-          billing_details: {
-            name: "Customer Name",
-            email: "customer@email.com",
-          },
+      // 🔹 Build payload for backend
+      const payload = {
+        planInfo: {
+          plan: currentData.planType,
+          billingInterval: currentData.billingCycle, // or "YEAR" if you add dropdown later
+          subscriptionId: currentData.id,
         },
-      });
+        customerEmail: email,
+        paymentMethodId: paymentMethod?.id,
+        userId: user?.userId,
+      };
+      console.log("ami ready to go for pyment:", payload);
 
-      if (result.error) {
-        alert(result.error.message);
-      } else if (result.paymentIntent.status === "succeeded") {
-        alert("Payment successful!");
+      // 🔹 Send to backend
+      const res = await fetch(
+        "http://localhost:5000/api/stripe/create-subscription",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      );
+
+      const result = await res.json();
+      console.log("ami result vai", result);
+      if (result.subscriptionId) {
+        toast.success("Payment successful");
       }
     } catch (err) {
       console.error(err);
-      alert("Payment failed");
+      alert("Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -91,60 +122,51 @@ function CheckoutForm() {
         >
           {/* Payment Form */}
           <div className="bg-[#232323] border border-teal-500 rounded-2xl p-6 w-full xl:w-2/3">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold">Pay With Card</h2>
-              <div className="flex items-center gap-2 text-sm  bg-[#323232] px-3 py-1 rounded-2xl">
-                <span>Powered by</span>
-                <span className="text-blue-500 font-semibold">stripe</span>
-              </div>
-            </div>
-
-            {/* Card Information */}
+            {/* Card Info */}
             <div className="mb-6">
-              <h3 className="text-lg font-medium mb-4">Card Information</h3>
+              <input
+                type="text"
+                placeholder="Name on card"
+                value={cardName}
+                onChange={(e) => setCardName(e.target.value)}
+                className="w-full bg-gray-200 text-gray-800 px-4 py-3 rounded-lg"
+              />
+            </div>
 
-              <div className="space-y-4">
-                {/* 🔹 Stripe CardElement */}
-                <div className="bg-gray-200 text-gray-800 px-4 py-3 rounded-lg">
-                  <CardElement options={{ hidePostalCode: true }} />
-                </div>
-
+            {/* General Info */}
+            <div className="mb-6">
+              <input
+                type="text"
+                placeholder="Name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full bg-gray-200 text-gray-800 px-4 py-3 rounded-lg"
+              />
+              <div className="grid grid-cols-2 gap-4 mt-4">
                 <input
-                  type="text"
-                  placeholder="Name on card"
-                  className="w-full bg-gray-200 text-gray-800 px-4 py-3 rounded-lg"
+                  type="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="bg-gray-200 text-gray-800 px-4 py-3 rounded-lg"
+                />
+                <input
+                  type="tel"
+                  placeholder="Phone"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="bg-gray-200 text-gray-800 px-4 py-3 rounded-lg"
                 />
               </div>
             </div>
 
-            {/* General Information */}
-            <div>
-              <h3 className="text-lg font-medium mb-4">General Information</h3>
-
-              <div className="space-y-4">
-                <input
-                  type="text"
-                  placeholder="Name"
-                  className="w-full bg-gray-200 text-gray-800 px-4 py-3 rounded-lg"
-                />
-
-                <div className="grid grid-cols-2 gap-4">
-                  <input
-                    type="email"
-                    placeholder="Email"
-                    className="bg-gray-200 text-gray-800 px-4 py-3 rounded-lg"
-                  />
-                  <input
-                    type="tel"
-                    placeholder="Phone"
-                    className="bg-gray-200 text-gray-800 px-4 py-3 rounded-lg"
-                  />
-                </div>
-              </div>
+            {/* Stripe Card */}
+            <div className="bg-gray-200 text-gray-800 px-4 py-3 rounded-lg">
+              <CardElement options={{ hidePostalCode: true }} />
             </div>
           </div>
 
-          {/* Order Summary */}
+          {/* Order Summary — keep everything as is */}
           <div className="bg-[#232323] border border-teal-500 rounded-2xl p-6 w-full xl:w-1/3">
             <div className="mb-3 flex flex-col items-start justify-start gap-1">
               <div className="text-white text-sm mb-2 bg-[#323232] px-3 py-1 rounded-2xl">
@@ -152,7 +174,7 @@ function CheckoutForm() {
               </div>
               <div className="flex items-baseline gap-1 ">
                 <span className="bg-gradient-to-r from-[#3AADB2] via-[#178C91] to-[#0D777C] bg-clip-text text-transparent text-4xl font-bold">
-                  ${currentPeriod.price.toFixed(2)}
+                  ${currentData?.priceAmount}
                 </span>
                 <span className="text-gray-400 text-sm">/month</span>
               </div>
@@ -164,59 +186,20 @@ function CheckoutForm() {
             <div className="mb-2">
               <h3 className="text-xl font-semibold mb-4">Order Summary</h3>
 
-              <div className="mb-2">
-                <label className="block text-sm text-gray-400 mb-2">
-                  Time Period
-                </label>
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="w-full bg-gray-700 text-white px-4 py-3 rounded-lg flex items-center justify-between"
-                  >
-                    <span>{selectedPeriod}</span>
-                    <ChevronDown
-                      className={`w-5 h-5 transition-transform ${
-                        isDropdownOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-
-                  {isDropdownOpen && (
-                    <div className="absolute top-full left-0 right-0 bg-gray-700 border border-gray-600 rounded-lg mt-1 z-10">
-                      {periods.map((period) => (
-                        <button
-                          key={period.value}
-                          type="button"
-                          onClick={() => {
-                            setSelectedPeriod(period.value);
-                            setIsDropdownOpen(false);
-                          }}
-                          className="w-full text-left px-4 py-3 hover:bg-gray-600 first:rounded-t-lg last:rounded-b-lg"
-                        >
-                          {period.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
               <p className="text-gray-400 text-sm mb-2">Cancel anytime</p>
 
               <div className="space-y-2 mb-6">
                 <div className="flex justify-between">
                   <span>Monthly</span>
-                  <span>${currentPeriod.price.toFixed(2)}</span>
+                  <span>${currentData?.priceAmount}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>{selectedPeriod.toLowerCase()}</span>
-                  <span>${currentPeriod.total.toFixed(2)}</span>
+                  {/* Placeholder if needed */}
                 </div>
                 <div className="border-t border-gray-600 pt-3">
                   <div className="flex justify-between font-semibold">
                     <span>Total Payable</span>
-                    <span>${currentPeriod.total.toFixed(2)}</span>
+                    <span>${currentData?.priceAmount}</span>
                   </div>
                 </div>
               </div>
