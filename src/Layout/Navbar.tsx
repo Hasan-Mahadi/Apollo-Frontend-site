@@ -1,14 +1,23 @@
 import React, { useState } from "react";
 import { useLocation } from "react-router-dom";
-import Login from "../pages/Login";
-import logo from "../assets/logo.svg";
-import Register from "../pages/Register";
+import { useSelector, useDispatch } from "react-redux";
 
-// Navbar Component
+import Login from "../pages/Login";
+import Register from "../pages/Register";
+import logo from "../assets/logo.svg";
+import type { RootState } from "../store/store";
+import { logout } from "../store/Slices/AuthSlice/authSlice";
+
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showModal, setShowModal] = useState<"login" | "register" | null>(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
   const location = useLocation();
+  const dispatch = useDispatch();
+
+  // ✅ Grab user from redux
+  const user = useSelector((state: RootState) => state.auth.user);
 
   const navItems = [
     { name: "Home", href: "#home" },
@@ -19,26 +28,18 @@ const Navbar: React.FC = () => {
     { name: "Pricing", href: "#pricing" },
   ];
 
-  // Handle nav item click with smooth scroll
   const handleNavClick = (href: string, event: React.MouseEvent) => {
     event.preventDefault();
 
-    // If we're not on the home page, navigate there first
     if (location.pathname !== "/") {
       window.location.href = "/" + href;
       return;
     }
 
-    // Extract the section ID from href
     const sectionId = href.replace("#", "");
-
-    // Scroll to the section
     const element = document.getElementById(sectionId);
     if (element) {
-      element.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     setIsMenuOpen(false);
@@ -46,12 +47,14 @@ const Navbar: React.FC = () => {
 
   const openModal = (type: "login" | "register") => {
     setShowModal(type);
-    console.log(type);
     setIsMenuOpen(false);
   };
 
-  const closeModal = () => {
-    setShowModal(null);
+  const closeModal = () => setShowModal(null);
+
+  const handleLogout = () => {
+    dispatch(logout());
+    setDropdownOpen(false);
   };
 
   return (
@@ -61,20 +64,16 @@ const Navbar: React.FC = () => {
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
             <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <div className="flex items-center space-x-2">
-                  <a href="/">
-                    <img
-                      className="h-10 sm:12 md:h-12 lg:h-14"
-                      src={logo}
-                      alt=""
-                    />
-                  </a>
-                </div>
-              </div>
+              <a href="/">
+                <img
+                  className="h-10 sm:12 md:h-12 lg:h-14"
+                  src={logo}
+                  alt="logo"
+                />
+              </a>
             </div>
 
-            {/* Desktop Navigation */}
+            {/* Desktop Nav */}
             <div className="hidden md:block">
               <div className="lg:ml-10 flex items-baseline lg:space-x-8">
                 {navItems.map((item) => (
@@ -89,24 +88,54 @@ const Navbar: React.FC = () => {
               </div>
             </div>
 
-            {/* Auth Buttons - Desktop */}
-            <div className="hidden md:flex items-center space-x-4">
-              <button
-                onClick={() => openModal("login")}
-                className="px-3 py-2 text-sm font-medium transition-colors duration-200 text-gray-700 hover:text-teal-600"
-              >
-                Login
-              </button>
-              <button
-                onClick={() => openModal("register")}
-                className="w-full min-w-max mt-2 mx-3 text-white px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-[8px] border border-[#3AADB2]"
-                style={{
-                  background:
-                    "linear-gradient(270deg, #0D777C 0.23%, #3AADB2 99.77%)",
-                }}
-              >
-                Free Register
-              </button>
+            {/* Right Side */}
+            <div className="hidden md:flex items-center space-x-4 relative">
+              {!user ? (
+                <>
+                  <button
+                    onClick={() => openModal("login")}
+                    className="px-3 py-2 text-sm font-medium transition-colors duration-200 text-gray-700 hover:text-teal-600"
+                  >
+                    Login
+                  </button>
+                  <button
+                    onClick={() => openModal("register")}
+                    className="w-full min-w-max mt-2 mx-3 text-white px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-[8px] border border-[#3AADB2]"
+                    style={{
+                      background:
+                        "linear-gradient(270deg, #0D777C 0.23%, #3AADB2 99.77%)",
+                    }}
+                  >
+                    Free Register
+                  </button>
+                </>
+              ) : (
+                <div className="relative">
+                  {/* Avatar Circle */}
+                  <button
+                    onClick={() => setDropdownOpen(!dropdownOpen)}
+                    className="w-10 h-10 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold"
+                  >
+                    {user.fullName?.charAt(0).toUpperCase() || "U"}
+                  </button>
+
+                  {/* Dropdown */}
+                  {dropdownOpen && (
+                    <div className="absolute right-0 mt-2 w-40 bg-white shadow-lg rounded-md border py-2">
+                      <p className="px-4 py-2 text-sm text-gray-700">
+                        {user.fullName}
+                      </p>
+                      <hr />
+                      <button
+                        onClick={handleLogout}
+                        className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                      >
+                        Logout
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Mobile menu button */}
@@ -142,7 +171,7 @@ const Navbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Mobile Navigation Menu */}
+        {/* Mobile Nav */}
         {isMenuOpen && (
           <div className="md:hidden">
             <div className="px-6 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
@@ -155,40 +184,52 @@ const Navbar: React.FC = () => {
                   {item.name}
                 </button>
               ))}
-              <div className="border-t pt-4 mt-4">
-                <button
-                  onClick={() => openModal("login")}
-                  className="block px-3 py-2 text-base font-medium transition-colors duration-200 text-gray-700 hover:text-teal-600"
-                >
-                  Login
-                </button>
 
-                <button
-                  onClick={() => openModal("register")}
-                  className="w-full mt-2 mx-3 text-white px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-[8px] border border-[#3AADB2]"
-                  style={{
-                    background:
-                      "linear-gradient(270deg, #0D777C 0.23%, #3AADB2 99.77%)",
-                  }}
-                >
-                  Free Register
-                </button>
+              <div className="border-t pt-4 mt-4">
+                {!user ? (
+                  <>
+                    <button
+                      onClick={() => openModal("login")}
+                      className="block px-3 py-2 text-base font-medium transition-colors duration-200 text-gray-700 hover:text-teal-600"
+                    >
+                      Login
+                    </button>
+                    <button
+                      onClick={() => openModal("register")}
+                      className="w-full mt-2 mx-3 text-white px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-[8px] border border-[#3AADB2]"
+                      style={{
+                        background:
+                          "linear-gradient(270deg, #0D777C 0.23%, #3AADB2 99.77%)",
+                      }}
+                    >
+                      Free Register
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p className="px-3 py-2 text-base font-medium text-gray-700">
+                      Hello, {user.fullName}
+                    </p>
+                    <button
+                      onClick={handleLogout}
+                      className="block px-3 py-2 text-base font-medium text-red-600 hover:bg-gray-100"
+                    >
+                      Logout
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>
         )}
       </nav>
 
-      {/* Modal Backdrop */}
+      {/* Modal */}
       {(showModal === "login" || showModal === "register") && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="fixed inset-0 bg-black/20 transition-opacity"></div>
           <div className="flex items-start justify-center min-h-screen pt-16 px-4 pb-20 text-center sm:block sm:p-0">
-            <div
-              className={`inline-block align-bottom rounded-lg text-left overflow-hidden transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full ${
-                showModal ? "animate-slideDown" : "animate-slideUp"
-              }`}
-            >
+            <div className="inline-block align-bottom rounded-lg text-left overflow-hidden transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
               {showModal === "login" ? (
                 <Login onClose={closeModal} />
               ) : (
