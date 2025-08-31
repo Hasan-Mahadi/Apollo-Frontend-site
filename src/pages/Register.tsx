@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import Line2 from "../assets/Line2.svg";
 import gogool from "../assets/gogool.svg";
 import apple from "../assets/apple.svg";
@@ -67,7 +68,7 @@ export default function Register({ onClose }: RegisterProps) {
   };
 
   return (
-    <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg md:p-8">
+    <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg md:p-8 absolute">
       {/* CardHeader */}
       <div className="relative flex flex-col items-center space-y-2 pb-6">
         <button

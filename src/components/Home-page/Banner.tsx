@@ -1,13 +1,23 @@
 import { useState } from "react";
-import logo from "../../assets/line.svg"
-import bgVideo from '../../assets/Sipt.mp4'
-import frame from '../../assets/Frame.svg'
-import fileImg from '../../assets/file.svg'
-import galimg from '../../assets/gellary.svg'
-import freeImg from '../../assets/Free.svg'
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+
+import logo from "../../assets/line.svg";
+import bgVideo from "../../assets/Sipt.mp4";
+import frame from "../../assets/Frame.svg";
+import fileImg from "../../assets/file.svg";
+import galimg from "../../assets/gellary.svg";
+import freeImg from "../../assets/Free.svg";
+import type { RootState } from "../../store/store";
+import Login from "../../pages/Login"; // ✅ import login modal
+
 const Banner: React.FC = () => {
   const [activeMode, setActiveMode] = useState("Pitch Polisher");
   const [postContent, setPostContent] = useState("");
+  const [loginModalOpen, setLoginModalOpen] = useState(false); // ✅ modal state
+
+  const navigate = useNavigate();
+  const user = useSelector((state: RootState) => state.auth.user); // ✅ redux user
 
   const modes = [
     "Roast Mode",
@@ -24,12 +34,18 @@ const Banner: React.FC = () => {
   };
 
   const handleTryForFree = () => {
-    console.log("Try for free clicked with content:", postContent);
+    if (user) {
+      // ✅ user exists
+      navigate("/dashboard");
+    } else {
+      // ❌ user not logged in → open modal
+      setLoginModalOpen(true);
+    }
   };
 
   return (
     <div
-      className="relative   flex items-center justify-center border border-white overflow-hidden"
+      className="relative flex items-center justify-center border border-white overflow-hidden"
       style={{ borderRadius: "0 0 80px 80px" }}
     >
       {/* ✅ Background Video */}
@@ -87,10 +103,9 @@ const Banner: React.FC = () => {
               Write your social posts in the tone that actually works.
             </p>
 
-            {/* Mode Selection with Infinite Loop Marquee */}
+            {/* Mode Selection */}
             <div className="mb-8 overflow-hidden">
               <div className="relative">
-                {/* First Marquee Container */}
                 <div className="animate-marquee whitespace-nowrap inline-block">
                   {modes.map((mode) => (
                     <button
@@ -122,7 +137,7 @@ const Banner: React.FC = () => {
                   ))}
                 </div>
 
-                {/* Second Marquee Container (duplicate) */}
+                {/* Duplicate Marquee for infinite loop */}
                 <div className="animate-marquee2 whitespace-nowrap inline-block absolute top-0">
                   {modes.map((mode) => (
                     <button
@@ -155,6 +170,7 @@ const Banner: React.FC = () => {
                 </div>
               </div>
             </div>
+
             {/* Input Area */}
             <div className="max-w-4xl mx-auto">
               <div
@@ -177,10 +193,10 @@ const Banner: React.FC = () => {
                   {/* Bottom toolbar */}
                   <div className="flex items-center justify-between p-4 sm:p-6 pt-0">
                     <div className="flex items-center space-x-2">
-                      <button className="text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                      <button>
                         <img src={fileImg} alt="" />
                       </button>
-                      <button className="text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                      <button>
                         <img src={galimg} alt="" />
                       </button>
                     </div>
@@ -203,6 +219,13 @@ const Banner: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* ✅ Login Modal */}
+      {loginModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 bg-opacity-50">
+          <Login onClose={() => setLoginModalOpen(false)} />
+        </div>
+      )}
     </div>
   );
 };
