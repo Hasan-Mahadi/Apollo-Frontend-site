@@ -397,8 +397,12 @@ const PricingPage: React.FC = () => {
           </div>
         )}
         {/* Login Modal */}
-        {loginModalOpen && <Login onClose={() => setLoginModalOpen(false)} />}
       </div>
+      {loginModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 bg-opacity-50">
+          <Login onClose={() => setLoginModalOpen(false)} />
+        </div>
+      )}
     </div>
   );
 };
