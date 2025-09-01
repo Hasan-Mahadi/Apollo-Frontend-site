@@ -97,12 +97,12 @@ export default function Login({ onClose }: LoginProps) {
 
       {/* CardContent */}
       <div className="space-y-6">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Email */}
           <div>
             <label
               htmlFor="email"
-              className="text-sm font-medium text-gray-700 block mb-1"
+              className="text-sm font-medium text-gray-700 block mb-2"
             >
               Email
             </label>
@@ -119,10 +119,10 @@ export default function Login({ onClose }: LoginProps) {
           </div>
 
           {/* Password */}
-          <div>
+          <div className="">
             <label
               htmlFor="password"
-              className="text-sm font-medium text-gray-700 block mb-1"
+              className="text-sm font-medium text-gray-700 block mb-2"
             >
               Password
             </label>
@@ -139,7 +139,7 @@ export default function Login({ onClose }: LoginProps) {
           </div>
 
           {/* Remember Me + Forget Password */}
-          <div className="flex items-center justify-between text-sm">
+          <div className="flex items-center justify-between text-sm ">
             <div className="flex items-center space-x-2">
               <input
                 type="checkbox"
@@ -178,7 +178,7 @@ export default function Login({ onClose }: LoginProps) {
             {isLoading ? "Logging..." : "Login"}
           </button>
         </form>
-        <div className="relative flex items-center justify-center">
+        {/* <div className="relative flex items-center justify-center">
           <span className="absolute  px-2 text-sm text-gray-500">or</span>
           <div className="w-full border-t border-gray-300" />
         </div>
@@ -191,7 +191,7 @@ export default function Login({ onClose }: LoginProps) {
             <img src={apple} alt="" />
             <span>Continue with Apple ID</span>
           </button>
-        </div>
+        </div> */}
       </div>
 
       {/* CardFooter */}

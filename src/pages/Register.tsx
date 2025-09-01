@@ -229,13 +229,13 @@ export default function Register({ onClose }: RegisterProps) {
               background:
                 "linear-gradient(270deg, #3AADB2 0.23%, #0D777C 99.77%)",
             }}
-            className="w-full disabled:opacity-70 disabled:cursor-not-allowed rounded-md py-2 text-lg font-semibold text-white hover:bg-teal-700 transition-colors"
+            className="w-full disabled:opacity-70 MT-6 disabled:cursor-not-allowed rounded-md py-2 text-lg font-semibold text-white hover:bg-teal-700 transition-colors"
           >
             {isLoading ? "Loading..." : " Register"}
           </button>
         </form>
 
-        <div className="relative flex items-center justify-center">
+        {/* <div className="relative flex items-center justify-center">
           <span className="absolute px-2 text-sm text-gray-500">or</span>
           <div className="w-full border-t border-gray-300" />
         </div>
@@ -248,7 +248,7 @@ export default function Register({ onClose }: RegisterProps) {
             <img src={apple} alt="" />
             <span>Continue with Apple ID</span>
           </button>
-        </div>
+        </div> */}
       </div>
 
       {/* CardFooter */}
