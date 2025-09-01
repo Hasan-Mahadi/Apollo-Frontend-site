@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Line2 from "../assets/Line2.svg";
-import gogool from "../assets/gogool.svg";
-import apple from "../assets/apple.svg";
+// import gogool from "../assets/gogool.svg";
+// import apple from "../assets/apple.svg";
 
 interface RegisterProps {
   onClose: () => void;
