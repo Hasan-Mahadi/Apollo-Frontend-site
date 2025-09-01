@@ -13,7 +13,7 @@ const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
 
   // if the user get no token and no user, redirect to the login immediately
   if (!token || !user) {
-    return <Navigate to="/" state={{ from: location }} replace />;
+    return <Navigate to="/auth/login" state={{ from: location }} replace />;
   }
 
   return children;

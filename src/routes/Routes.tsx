@@ -33,24 +33,29 @@ const routes = createBrowserRouter([
       },
     ],
   },
+
   {
     path: "/auth/login",
     element: (
-      <Login
-        onClose={function (): void {
-          throw new Error("Function not implemented.");
-        }}
-      />
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <Login
+          onClose={function (): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+      </div>
     ),
   },
   {
     path: "/auth/register",
     element: (
-      <Register
-        onClose={function (): void {
-          throw new Error("Function not implemented.");
-        }}
-      />
+      <div className="flex items-center justify-center min-h-screen overflow-y-scroll bg-gray-50">
+        <Register
+          onClose={function (): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+      </div>
     ),
   },
 
