@@ -20,6 +20,7 @@ import HowItWorks from "../components/Home-page/HowItWorks";
 import SocialPostsMarquee from "../components/Home-page/PostCard";
 import ForgetPasswordPage from "../pages/DashboardPages/ForgetPassword";
 import ResetPasswordPage from "../pages/DashboardPages/ResetPassword";
+import PrivateRoute from "./PrivateRoute";
 
 const routes = createBrowserRouter([
   {
@@ -32,24 +33,29 @@ const routes = createBrowserRouter([
       },
     ],
   },
+
   {
     path: "/auth/login",
     element: (
-      <Login
-        onClose={function (): void {
-          throw new Error("Function not implemented.");
-        }}
-      />
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <Login
+          onClose={function (): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+      </div>
     ),
   },
   {
     path: "/auth/register",
     element: (
-      <Register
-        onClose={function (): void {
-          throw new Error("Function not implemented.");
-        }}
-      />
+      <div className="flex items-center justify-center min-h-screen overflow-y-scroll bg-gray-50">
+        <Register
+          onClose={function (): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
+      </div>
     ),
   },
 
@@ -77,7 +83,12 @@ const routes = createBrowserRouter([
 
   {
     path: "/dashboard",
-    element: <DashboardLayout />,
+    element: (
+      <PrivateRoute>
+        <DashboardLayout />
+      </PrivateRoute>
+    ),
+
     children: [
       {
         index: true,

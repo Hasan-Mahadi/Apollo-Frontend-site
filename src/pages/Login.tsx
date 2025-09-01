@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import Line2 from "../assets/Line2.svg";
 import gogool from "../assets/gogool.svg";
 import apple from "../assets/apple.svg";
@@ -65,13 +66,15 @@ export default function Login({ onClose }: LoginProps) {
     <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg md:p-8 absolute">
       {/* CardHeader */}
       <div className="relative flex flex-col items-center space-y-2 pb-6">
-        <button
-          onClick={onClose}
-          className="absolute right-0 top-0 text-gray-400 hover:text-gray-600"
-          aria-label="Close"
-        >
-          <X className="h-6 w-6" />
-        </button>
+        <Link to="/">
+          <button
+            onClick={onClose}
+            className="absolute right-0 top-0 text-gray-400 hover:text-gray-600"
+            aria-label="Close"
+          >
+            <X className="h-6 w-6" />
+          </button>
+        </Link>
         <h1 className="text-3xl font-bold text-gray-800">Sign in</h1>
         <p className="text-sm text-gray-600">
           Log in to get{" "}
@@ -202,7 +205,7 @@ export default function Login({ onClose }: LoginProps) {
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}
-            href="#"
+            href="/auth/register"
             className="text-teal-600 underline hover:text-teal-700"
           >
             Register for Free!
