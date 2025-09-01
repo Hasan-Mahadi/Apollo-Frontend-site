@@ -20,6 +20,7 @@ import HowItWorks from "../components/Home-page/HowItWorks";
 import SocialPostsMarquee from "../components/Home-page/PostCard";
 import ForgetPasswordPage from "../pages/DashboardPages/ForgetPassword";
 import ResetPasswordPage from "../pages/DashboardPages/ResetPassword";
+import PrivateRoute from "./PrivateRoute";
 
 const routes = createBrowserRouter([
   {
@@ -77,7 +78,12 @@ const routes = createBrowserRouter([
 
   {
     path: "/dashboard",
-    element: <DashboardLayout />,
+    element: (
+      <PrivateRoute>
+        <DashboardLayout />
+      </PrivateRoute>
+    ),
+
     children: [
       {
         index: true,

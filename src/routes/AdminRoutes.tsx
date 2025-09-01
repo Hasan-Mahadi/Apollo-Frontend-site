@@ -4,6 +4,10 @@ import type { RootState } from "../store/store";
 
 const AdminRoute = () => {
   const user = useSelector((state: RootState) => state.auth.user);
+  // If not logged in → redirect to dashboard
+  if (!user) {
+    return <Navigate to="/auth/login" replace />;
+  }
 
   // Check if the user is logged in and is an admin
   if (!user || user.role !== "ADMIN") {
