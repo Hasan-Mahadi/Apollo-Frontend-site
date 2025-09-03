@@ -11,9 +11,9 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRegisterUserMutation } from "../store/api/auth/authApi";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+
 import { X } from "lucide-react";
-// import { useNavigate } from "react-router-dom";
+
 
 // ✅ Zod Schema
 const registerSchema = z
@@ -33,8 +33,6 @@ const registerSchema = z
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export default function Register({ onClose }: RegisterProps) {
-  const navigate = useNavigate();
-
   const {
     register,
     handleSubmit,
@@ -74,8 +72,9 @@ export default function Register({ onClose }: RegisterProps) {
       {/* CardHeader */}
       <div className="relative flex flex-col items-center space-y-2 pb-6">
         <button
-          onClick={() => navigate("/")}
-          className="absolute right-0 top-0 text-gray-400 hover:text-gray-600"
+          // onClick={() => navigate("/")}
+          onClick={onClose}
+          className="absolute cursor-pointer  right-0 top-0 text-gray-400 hover:text-gray-600"
           aria-label="Close"
         >
           <X className="h-6 w-6" />
