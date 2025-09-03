@@ -24,8 +24,9 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 interface LoginProps {
   onClose: () => void;
+  onSwitchToRegister: () => void;
 }
-export default function Login({ onClose }: LoginProps) {
+export default function Login({ onClose, onSwitchToRegister }: LoginProps)  {
   const navigate = useNavigate();
 
   const {
@@ -195,27 +196,27 @@ export default function Login({ onClose }: LoginProps) {
       </div>
 
       {/* CardFooter */}
-      <div className="flex flex-col items-center space-y-4 pt-6">
-        <p className="text-sm text-gray-600">
-          Don&apos;t have an account?{" "}
-          <a
-            style={{
-              backgroundImage:
-                "linear-gradient(270deg, #0D777C 0.23%, #3AADB2 99.77%)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-            }}
-            href="/auth/register"
-            className="text-teal-600 underline hover:text-teal-700"
-          >
-            Register for Free!
-          </a>
-        </p>
-        <p className="text-center text-xs text-gray-500">
-          We securely process your info and never share your data - privacy and
-          sass, both respected.
-        </p>
-      </div>
+     <div className="flex flex-col items-center space-y-4 pt-6">
+  <p className="text-sm text-gray-600">
+    Don&apos;t have an account?{" "}
+    <button
+      onClick={onSwitchToRegister}
+      style={{
+        backgroundImage:
+          "linear-gradient(270deg, #0D777C 0.23%, #3AADB2 99.77%)",
+        WebkitBackgroundClip: "text",
+        WebkitTextFillColor: "transparent",
+      }}
+      className="text-teal-600 underline hover:text-teal-700"
+    >
+      Register for Free!
+    </button>
+  </p>
+  <p className="text-center text-xs text-gray-500">
+    We securely process your info and never share your data - privacy and
+    sass, both respected.
+  </p>
+</div>
     </div>
   );
 }

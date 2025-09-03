@@ -256,9 +256,9 @@ const Navbar: React.FC = () => {
           <div className="flex items-start justify-center min-h-screen pt-16 px-4 pb-20 text-center sm:block sm:p-0">
             <div className="inline-block align-bottom rounded-lg text-left overflow-hidden transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
               {showModal === "login" ? (
-                <Login onClose={closeModal} />
+                <Login  onSwitchToRegister={() => setShowModal("register")}  onClose={closeModal} />
               ) : (
-                <Register onClose={closeModal} />
+                <Register   onSwitchToLogin={() => setShowModal("login")}  onClose={closeModal} />
               )}
             </div>
           </div>
