@@ -14,6 +14,10 @@ import { toast } from "sonner";
 
 import { X } from "lucide-react";
 
+interface RegisterProps {
+  onClose: () => void;
+  onSwitchToLogin: () => void;
+}
 
 // ✅ Zod Schema
 const registerSchema = z
@@ -32,7 +36,7 @@ const registerSchema = z
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
-export default function Register({ onClose }: RegisterProps) {
+export default function Register({ onClose, onSwitchToLogin }: RegisterProps) {
   const {
     register,
     handleSubmit,
@@ -254,18 +258,18 @@ export default function Register({ onClose }: RegisterProps) {
       <div className="flex flex-col items-center space-y-4 pt-6">
         <p className="text-sm text-gray-600">
           Already have an account?{" "}
-          <a
+          <button
+            onClick={onSwitchToLogin}
             style={{
               backgroundImage:
                 "linear-gradient(270deg, #0D777C 0.23%, #3AADB2 99.77%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}
-            href="/auth/login"
             className="text-teal-600 underline hover:text-teal-700"
           >
             Log in!
-          </a>
+          </button>
         </p>
         <p className="text-center text-xs text-gray-500">
           We securely process your info and never share your data - privacy and

@@ -1,7 +1,10 @@
-
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Minus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import Login from "../pages/Login";
+import Register from "../pages/Register";
 
 interface FAQItem {
   id: string;
@@ -50,6 +53,38 @@ const faqData: FAQItem[] = [
 
 const FAQAccordion: React.FC = () => {
   const [openItems, setOpenItems] = useState<Set<string>>(new Set(["1"]));
+  const navigate = useNavigate();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [showModal, setShowModal] = useState<"login" | "register" | null>(null);
+
+  // Get authentication state from Redux
+  const authState = useSelector((state: any) => state.auth);
+
+  // Update local state when Redux state changes
+  useEffect(() => {
+    if (authState.user && authState.accessToken) {
+      setIsAuthenticated(true);
+    } else {
+      setIsAuthenticated(false);
+    }
+  }, [authState]);
+
+  const handleStartForFree = () => {
+    // Check both local state and Redux state for authentication
+    const userIsAuthenticated =
+      isAuthenticated || (authState.user && authState.accessToken);
+
+    if (userIsAuthenticated) {
+      navigate("/dashboard");
+    } else {
+      // Show login modal instead of navigating to login page
+      setShowModal("login");
+    }
+  };
+
+  const closeModal = () => {
+    setShowModal(null);
+  };
 
   const toggleItem = (id: string) => {
     setOpenItems((prev) => {
@@ -66,82 +101,110 @@ const FAQAccordion: React.FC = () => {
   const isOpen = (id: string) => openItems.has(id);
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:py-12 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8 sm:mb-12">
-          <h1 className="text-3xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-2">
-            Frequently Asked Questions
-          </h1>
-        </div>
+    <>
+      <div className="min-h-screen bg-gray-50 py-8 px-4 sm:py-12 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="text-center mb-8 sm:mb-12">
+            <h1 className="text-3xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-2">
+              Frequently Asked Questions
+            </h1>
+          </div>
 
-        {/* FAQ Items */}
-        <div className="space-y-4 mb-12">
-          {faqData.map((item) => (
-            <div
-              key={item.id}
-              className={`overflow-hidden transition-all duration-200 hover:shadow-md ${
-                isOpen(item.id)
-                  ? "rounded-xl border border-[#EBEEF2] shadow-sm bg-radial-faq"
-                  : "bg-white rounded-lg shadow-sm border border-gray-200"
-              }`}
-            >
-              <button
-                onClick={() => toggleItem(item.id)}
-                className="w-full px-6 py-5 text-left flex items-center justify-between  transition-colors duration-200 "
-                aria-expanded={isOpen(item.id)}
-                aria-controls={`faq-answer-${item.id}`}
-              >
-                <span className="text-base sm:text-lg font-semibold text-gray-900 pr-4">
-                  {item.question}
-                </span>
-                <div className="flex-shrink-0">
-                  {isOpen(item.id) ? (
-                    <Minus className="h-5 w-5 text-gray-600" />
-                  ) : (
-                    <Plus className="h-5 w-5 text-gray-600" />
-                  )}
-                </div>
-              </button>
-
+          {/* FAQ Items */}
+          <div className="space-y-4 mb-12">
+            {faqData.map((item) => (
               <div
-                id={`faq-answer-${item.id}`}
-                className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                  isOpen(item.id) ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+                key={item.id}
+                className={`overflow-hidden transition-all duration-200 hover:shadow-md ${
+                  isOpen(item.id)
+                    ? "rounded-xl border border-[#EBEEF2] shadow-sm bg-radial-faq"
+                    : "bg-white rounded-lg shadow-sm border border-gray-200"
                 }`}
               >
-                <div className="px-6 pb-5">
-                  <div className="pt-2 ">
-                    <p className="text-gray-700 text-sm sm:text-base leading-relaxed mt-3">
-                      {item.answer}
-                    </p>
+                <button
+                  onClick={() => toggleItem(item.id)}
+                  className="w-full px-6 py-5 text-left flex items-center justify-between  transition-colors duration-200 "
+                  aria-expanded={isOpen(item.id)}
+                  aria-controls={`faq-answer-${item.id}`}
+                >
+                  <span className="text-base sm:text-lg font-semibold text-gray-900 pr-4">
+                    {item.question}
+                  </span>
+                  <div className="flex-shrink-0">
+                    {isOpen(item.id) ? (
+                      <Minus className="h-5 w-5 text-gray-600" />
+                    ) : (
+                      <Plus className="h-5 w-5 text-gray-600" />
+                    )}
+                  </div>
+                </button>
+
+                <div
+                  id={`faq-answer-${item.id}`}
+                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                    isOpen(item.id)
+                      ? "max-h-96 opacity-100"
+                      : "max-h-0 opacity-0"
+                  }`}
+                >
+                  <div className="px-6 pb-5">
+                    <div className="pt-2 ">
+                      <p className="text-gray-700 text-sm sm:text-base leading-relaxed mt-3">
+                        {item.answer}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
 
-        {/* Call to Action Section */}
-        <div className="bg-gradient-to-r from-[rgba(96,199,204,0.2)] via-[rgba(96,199,204,0.4)] to-[rgba(96,199,204,0.2)]  border border-[#EBEEF2] rounded-2xl p-6 sm:p-8 lg:p-12">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-            <div className="text-center lg:text-left">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-2">
-                Ready to Sound Smarter, Funnier, or
-              </h2>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900">
-                Just Less Cringe?
-              </h2>
-            </div>
-            <div className="flex-shrink-0">
-              <button className=" [background:linear-gradient(270deg,#0D777C_0.23%,#3AADB2_99.77%)] text-white hover:[background:linear-gradient(270deg,#0C6C70_0.23%,#349CA1_99.77%)] focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold px-8 py-4 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 text-base sm:text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200">
-                Try it now - it's free
-              </button>
+          {/* Call to Action Section */}
+          <div className="bg-gradient-to-r from-[rgba(96,199,204,0.2)] via-[rgba(96,199,204,0.4)] to-[rgba(96,199,204,0.2)]  border border-[#EBEEF2] rounded-2xl p-6 sm:p-8 lg:p-12">
+            <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
+              <div className="text-center lg:text-left">
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-2">
+                  Ready to Sound Smarter, Funnier, or
+                </h2>
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900">
+                  Just Less Cringe?
+                </h2>
+              </div>
+              <div className="flex-shrink-0">
+                <button
+                  onClick={handleStartForFree}
+                  className=" [background:linear-gradient(270deg,#0D777C_0.23%,#3AADB2_99.77%)]  hover:[background:linear-gradient(270deg,#0C6C70_0.23%,#349CA1_99.77%)] focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold px-8 py-4 rounded-lg  focus:outline-none    text-base sm:text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
+                >
+                  Try it now - it's free
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+      {/* Auth Modals */}
+      {(showModal === "login" || showModal === "register") && (
+        <div className="fixed inset-0 z-50 overflow-y-auto">
+          <div className="fixed inset-0 bg-black/20 transition-opacity"></div>
+          <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+            <div className="inline-block align-middle rounded-lg text-left overflow-hidden transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+              {showModal === "login" ? (
+                <Login
+                  onClose={closeModal}
+                  onSwitchToRegister={() => setShowModal("register")}
+                />
+              ) : (
+                <Register
+                  onClose={closeModal}
+                  onSwitchToLogin={() => setShowModal("login")}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 
