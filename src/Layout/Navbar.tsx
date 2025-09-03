@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 
 import Login from "../pages/Login";
@@ -12,6 +12,7 @@ const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showModal, setShowModal] = useState<"login" | "register" | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const navigate = useNavigate();
 
   const location = useLocation();
   const dispatch = useDispatch();
@@ -121,14 +122,38 @@ const Navbar: React.FC = () => {
 
                   {/* Dropdown */}
                   {dropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-40 bg-white shadow-lg rounded-md border py-2">
-                      <p className="px-4 py-2 text-sm text-gray-700">
+                    <div className="absolute right-0 mt-2 w-40 bg-white shadow-lg rounded-md border border-gray-400 py-2">
+                      <p
+                        style={{
+                          backgroundImage:
+                            "linear-gradient(270deg, #0D777C 0.23%, #3AADB2 99.77%)",
+                          WebkitBackgroundClip: "text",
+                          WebkitTextFillColor: "transparent",
+                        }}
+                        className="px-4 py-2 text-sm font-bold "
+                      >
                         {user.fullName}
                       </p>
-                      <hr />
+                      <hr className="text-gray-400" />
+                      <p
+                        onClick={() => {
+                          setDropdownOpen(false);
+                          navigate("/dashboard");
+                        }}
+                        style={{
+                          backgroundImage:
+                            "linear-gradient(270deg, #0D777C 0.23%, #3AADB2 99.77%)",
+                          WebkitBackgroundClip: "text",
+                          WebkitTextFillColor: "transparent",
+                        }}
+                        className="px-4 py-2 text-sm  font-bold cursor-pointer "
+                      >
+                        Dashboard
+                      </p>
+                      <hr className="text-gray-400" />
                       <button
                         onClick={handleLogout}
-                        className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                        className="w-full text-left px-4 py-2 text-sm font-bold text-red-400 cursor-pointer hover:bg-gray-100"
                       >
                         Logout
                       </button>
