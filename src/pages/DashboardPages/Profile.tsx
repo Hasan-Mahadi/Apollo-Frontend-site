@@ -93,13 +93,10 @@ const Profile = () => {
 
                   {/* Action buttons */}
                   <div className="flex gap-2 sm:gap-3">
-                    <button className="flex-1 bg-[#3A3A3A] hover:bg-[#4A4A4A] py-2 sm:py-2.5 lg:py-3 px-2 sm:px-4 lg:px-6 rounded-lg text-xs sm:text-sm lg:text-base font-medium transition-colors flex items-center text-white justify-center gap-1 sm:gap-2">
-                      <span>Watch Ads</span>
-                      <span className="text-sm sm:text-lg">
-                        <MdLiveTv />
-                      </span>
-                    </button>
-                    <button className="flex-1 bg-gradient-to-r from-[#3AADB2] to-[#0D777C] hover:bg-[#00A8AD] py-2 sm:py-2.5 lg:py-3 px-2 sm:px-4 lg:px-6 rounded-lg text-xs sm:text-sm lg:text-base font-medium text-white transition-colors">
+                    <button
+                      onClick={() => navigate("/dashboard/package")}
+                      className="flex-1 bg-gradient-to-r from-[#3AADB2] to-[#0D777C] hover:bg-[#00A8AD]  cursor-pointer  py-2 sm:py-2.5 lg:py-3 px-2 sm:px-4 lg:px-6 rounded-lg text-xs sm:text-sm lg:text-base font-medium text-white transition-colors"
+                    >
                       Go Premium
                     </button>
                   </div>

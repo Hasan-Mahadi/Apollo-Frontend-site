@@ -8,6 +8,8 @@ import user from "../../assets/user.png";
 import mailbox from "../../assets/mailbox.png";
 import money from "../../assets/flying-money.png";
 
+
+
 const DashboardSupportCenter = () => {
   const navigate = useNavigate();
   const supportCategories = [

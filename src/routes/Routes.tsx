@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, useNavigate } from "react-router-dom";
 
 import NotFound from "../pages/NotFound";
 
@@ -10,8 +10,6 @@ import DashboardCommunity from "../pages/DashboardPages/DashboardCommunity";
 import DashboardPAckageandPricing from "../pages/DashboardPages/DashboardPAckageandPricing";
 import DasboardDisclaimer from "../pages/DashboardPages/DasboardDisclaimer";
 import DashboardSupportCenter from "../pages/DashboardPages/DashboardSupportCenter";
-import Login from "../pages/Login";
-import Register from "../pages/Register";
 
 import PremiumCheckout from "../pages/DashboardPages/PremiumCheckout";
 import Profile from "../pages/DashboardPages/Profile";
@@ -21,6 +19,35 @@ import SocialPostsMarquee from "../components/Home-page/PostCard";
 import ForgetPasswordPage from "../pages/DashboardPages/ForgetPassword";
 import ResetPasswordPage from "../pages/DashboardPages/ResetPassword";
 import PrivateRoute from "./PrivateRoute";
+import Login from "../pages/Login";
+import Register from "../pages/Register";
+// import SubscriptionCheck from "../pages/SubscriptionCheck/SubscriptionCheck";
+
+const LoginPage = () => {
+  const navigate = useNavigate();
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-gray-50">
+      <Login
+        onClose={() => navigate("/")}
+        onSwitchToRegister={() => navigate("/auth/register")}
+      />
+    </div>
+  );
+};
+
+const RegisterPage = () => {
+  const navigate = useNavigate();
+
+  return (
+    <div className="flex items-center justify-center min-h-screen overflow-y-scroll bg-gray-50">
+      <Register
+        onClose={() => navigate("/")}
+        onSwitchToLogin={() => navigate("/auth/login")}
+      />
+    </div>
+  );
+};
 
 const routes = createBrowserRouter([
   {
@@ -36,27 +63,11 @@ const routes = createBrowserRouter([
 
   {
     path: "/auth/login",
-    element: (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <Login
-          onClose={function (): void {
-            throw new Error("Function not implemented.");
-          }}
-        />
-      </div>
-    ),
+    element: <LoginPage />,
   },
   {
     path: "/auth/register",
-    element: (
-      <div className="flex items-center justify-center min-h-screen overflow-y-scroll bg-gray-50">
-        <Register
-          onClose={function (): void {
-            throw new Error("Function not implemented.");
-          }}
-        />
-      </div>
-    ),
+    element: <RegisterPage />,
   },
 
   {
@@ -104,9 +115,20 @@ const routes = createBrowserRouter([
         path: "/dashboard/profile",
         element: <Profile />,
       },
+      // {
+      //   path: "/dashboard/community",
+      //   element: <DashboardCommunity></DashboardCommunity>,
+      // },
+
       {
         path: "/dashboard/community",
-        element: <DashboardCommunity></DashboardCommunity>,
+        element: (
+          // <PrivateRoute>
+          //   <SubscriptionCheck>
+              <DashboardCommunity />
+          //   </SubscriptionCheck>
+          // </PrivateRoute>
+        ),
       },
       {
         path: "/dashboard/package",
